@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: atelier-vera-shop
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /opt/render/project/src/data/shop.sqlite
+    healthCheckPath: /api/health
