@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Package, ShieldCheck, Sparkles, Watch, Footprints } from 'lucide-react';
+import { Database, Package, RefreshCw, ShieldCheck, Sparkles, Watch, Footprints } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
@@ -38,6 +38,12 @@ const CATEGORY_META = {
     subtitle: 'Confirmed purchases stored securely in your account database',
     bannerIcon: Package,
     highlight: 'Verified Order Ledger'
+  },
+  database: {
+    title: 'Database Records',
+    subtitle: 'Live SQLite database snapshot for users, proctored sessions, cart & orders',
+    bannerIcon: Database,
+    highlight: 'SQLite Persistence Proof'
   }
 };
 
@@ -51,6 +57,7 @@ export default function DashboardPage() {
   const [products, setProducts] = useState([]);
   const [categoryCounts, setCategoryCounts] = useState({});
   const [orders, setOrders] = useState([]);
+  const [dbSnapshot, setDbSnapshot] = useState(null);
   const [cart, setCart] = useState({ items: [], subtotal: 0, totalItems: 0 });
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('featured');
@@ -82,6 +89,13 @@ export default function DashboardPage() {
           apiRequest('/api/products')
         ]);
         setOrders(ordersData.orders || []);
+        setCategoryCounts(productsMeta.categoryCounts || {});
+      } else if (activeSection === 'database') {
+        const [snapshotData, productsMeta] = await Promise.all([
+          apiRequest('/api/db-overview'),
+          apiRequest('/api/products')
+        ]);
+        setDbSnapshot(snapshotData);
         setCategoryCounts(productsMeta.categoryCounts || {});
       } else {
         const params = new URLSearchParams();
@@ -185,7 +199,7 @@ export default function DashboardPage() {
           onSearchChange={setSearch}
           sort={sort}
           onSortChange={setSort}
-          showFilters={activeSection !== 'orders'}
+          showFilters={activeSection !== 'orders' && activeSection !== 'database'}
           cartCount={cart.totalItems}
           onOpenCart={() => setCartOpen(true)}
           onOpenMobileNav={() => setMobileNavOpen(true)}
@@ -282,6 +296,151 @@ export default function DashboardPage() {
                 ))}
               </div>
             )
+          ) : activeSection === 'database' ? (
+            <div className="space-y-6">
+              <div className="rounded-2xl bg-slate-900/80 border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs text-slate-300">
+                  <span className="text-slate-400">SQLite File Path: </span>
+                  <code className="px-2 py-1 rounded bg-slate-950 text-amber-300 font-mono">
+                    {dbSnapshot?.dbPath || 'data/shop.sqlite'}
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  onClick={fetchContent}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-300 text-xs font-semibold cursor-pointer transition"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Refresh Snapshot
+                </button>
+              </div>
+
+              {/* Users Table */}
+              <div className="rounded-3xl bg-slate-900/75 border border-white/10 overflow-hidden">
+                <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                  <h3 className="font-serif-display text-lg text-white">
+                    Registered Users ({dbSnapshot?.users?.length || 0})
+                  </h3>
+                  <span className="text-xs text-slate-400">Table: users</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-950/70 text-slate-400 uppercase tracking-wider">
+                      <tr>
+                        <th className="px-5 py-3">ID</th>
+                        <th className="px-5 py-3">Full Name</th>
+                        <th className="px-5 py-3">Email</th>
+                        <th className="px-5 py-3">Phone</th>
+                        <th className="px-5 py-3">Scrypt Password Hash</th>
+                        <th className="px-5 py-3">Registered At</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 text-slate-200">
+                      {(dbSnapshot?.users || []).map((u) => (
+                        <tr key={u.id} className="hover:bg-white/[0.02]">
+                          <td className="px-5 py-3 font-mono text-amber-300">#{u.id}</td>
+                          <td className="px-5 py-3 font-medium text-white">{u.full_name}</td>
+                          <td className="px-5 py-3">{u.email}</td>
+                          <td className="px-5 py-3 text-slate-400">{u.phone || '—'}</td>
+                          <td className="px-5 py-3 font-mono text-[11px] text-emerald-300">
+                            {u.password_hash_preview}
+                          </td>
+                          <td className="px-5 py-3 text-slate-400">{u.created_at}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Sessions Table */}
+              <div className="rounded-3xl bg-slate-900/75 border border-white/10 overflow-hidden">
+                <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                  <h3 className="font-serif-display text-lg text-white">
+                    Proctored Login Sessions ({dbSnapshot?.sessions?.length || 0})
+                  </h3>
+                  <span className="text-xs text-slate-400">Table: sessions</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-950/70 text-slate-400 uppercase tracking-wider">
+                      <tr>
+                        <th className="px-5 py-3">Session ID</th>
+                        <th className="px-5 py-3">User Email</th>
+                        <th className="px-5 py-3">Status</th>
+                        <th className="px-5 py-3">Login Time</th>
+                        <th className="px-5 py-3">Logout Time</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 text-slate-200">
+                      {(dbSnapshot?.sessions || []).map((s) => (
+                        <tr key={s.id} className="hover:bg-white/[0.02]">
+                          <td className="px-5 py-3 font-mono text-amber-300">#{s.id}</td>
+                          <td className="px-5 py-3">{s.user_email}</td>
+                          <td className="px-5 py-3">
+                            {s.is_active ? (
+                              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">
+                                ACTIVE (1)
+                              </span>
+                            ) : (
+                              <span className="px-2.5 py-0.5 rounded-full bg-slate-700/40 border border-white/10 text-slate-400">
+                                LOGGED OUT (0)
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-5 py-3 text-slate-300">{s.created_at}</td>
+                          <td className="px-5 py-3 text-slate-400">{s.logged_out_at || 'Still active'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Orders Table */}
+              <div className="rounded-3xl bg-slate-900/75 border border-white/10 overflow-hidden">
+                <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                  <h3 className="font-serif-display text-lg text-white">
+                    Saved Orders ({dbSnapshot?.orders?.length || 0}) & Bag Items ({dbSnapshot?.cartItems?.length || 0})
+                  </h3>
+                  <span className="text-xs text-slate-400">Tables: orders, cart_items</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-950/70 text-slate-400 uppercase tracking-wider">
+                      <tr>
+                        <th className="px-5 py-3">Order #</th>
+                        <th className="px-5 py-3">User Email</th>
+                        <th className="px-5 py-3">Total</th>
+                        <th className="px-5 py-3">Status</th>
+                        <th className="px-5 py-3">Shipping Address</th>
+                        <th className="px-5 py-3">Created At</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 text-slate-200">
+                      {(dbSnapshot?.orders || []).length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="px-5 py-5 text-center text-slate-500">
+                            No orders placed yet. Add an item to Bag and checkout to populate orders.
+                          </td>
+                        </tr>
+                      ) : (
+                        dbSnapshot.orders.map((o) => (
+                          <tr key={o.id} className="hover:bg-white/[0.02]">
+                            <td className="px-5 py-3 font-mono text-amber-300">{o.order_number}</td>
+                            <td className="px-5 py-3">{o.user_email}</td>
+                            <td className="px-5 py-3 font-semibold">${Number(o.total_amount).toLocaleString()}</td>
+                            <td className="px-5 py-3 text-emerald-300">{o.status}</td>
+                            <td className="px-5 py-3 text-slate-300">{o.shipping_address}</td>
+                            <td className="px-5 py-3 text-slate-400">{o.created_at}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           ) : products.length === 0 ? (
             <div className="rounded-3xl bg-slate-900/60 border border-white/10 p-12 text-center">
               <div className="font-serif-display text-xl text-white">No matching pieces found</div>

@@ -10,7 +10,8 @@
     "dev:server": "node --watch server/index.js",
     "dev:client": "npm --prefix client run dev",
     "build": "npm --prefix client install && npm --prefix client run build",
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "db:view": "node server/view-db.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

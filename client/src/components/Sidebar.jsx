@@ -1,4 +1,4 @@
-import { Watch, Footprints, Sparkles, LayoutGrid, Package, ShieldCheck, X } from 'lucide-react';
+import { Watch, Footprints, Sparkles, LayoutGrid, Package, ShieldCheck, Database, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 const NAV_ITEMS = [
@@ -6,7 +6,8 @@ const NAV_ITEMS = [
   { to: '/dashboard/shoes', label: 'Shoes', sub: 'Boots & Sneakers', icon: Footprints, key: 'shoes' },
   { to: '/dashboard/dresses', label: 'Dresses', sub: 'Silk & Couture', icon: Sparkles, key: 'dresses' },
   { to: '/dashboard/all', label: 'All Collections', sub: 'Full Boutique', icon: LayoutGrid, key: 'all' },
-  { to: '/dashboard/orders', label: 'My Orders', sub: 'Purchase History', icon: Package, key: 'orders' }
+  { to: '/dashboard/orders', label: 'My Orders', sub: 'Purchase History', icon: Package, key: 'orders' },
+  { to: '/dashboard/database', label: 'Database Records', sub: 'Live SQLite Proof', icon: Database, key: 'database' }
 ];
 
 export default function Sidebar({ user, categoryCounts = {}, mobileOpen, onClose }) {
