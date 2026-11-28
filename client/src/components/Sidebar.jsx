@@ -26,13 +26,22 @@ export default function Sidebar({ user, categoryCounts = {}, mobileOpen, onClose
       >
         <div>
           {/* Brand Header */}
-          <div className="h-20 px-6 flex items-center justify-between border-b border-white/10">
-            <div>
-              <div className="font-serif-display text-2xl font-semibold tracking-tight text-white">
-                ATELIER <span className="text-amber-400">VÉRA</span>
+          <div className="h-20 px-5 flex items-center justify-between border-b border-white/10">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-white/[0.04] border border-white/10 p-1.5 flex items-center justify-center shrink-0">
+                <img
+                  src="/logo.png"
+                  alt="Brand Logo"
+                  className="w-full h-full object-contain"
+                />
               </div>
-              <div className="text-[10px] tracking-[0.22em] uppercase text-slate-400 mt-0.5">
-                Curated Luxury Store
+              <div>
+                <div className="font-serif-display text-xl font-semibold tracking-tight text-white leading-tight">
+                  ATELIER <span className="text-amber-400">VÉRA</span>
+                </div>
+                <div className="text-[10px] tracking-[0.2em] uppercase text-slate-400 mt-0.5">
+                  Curated Luxury Store
+                </div>
               </div>
             </div>
             <button
@@ -126,3 +135,4 @@ export default function Sidebar({ user, categoryCounts = {}, mobileOpen, onClose
     </>
   );
 }
+

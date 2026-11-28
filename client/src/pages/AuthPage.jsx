@@ -68,12 +68,17 @@ export default function AuthPage({ initialMode = 'register' }) {
       {/* Left Brand Showcase */}
       <div className="lg:w-1/2 p-8 sm:p-12 lg:p-16 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10 relative z-10">
         <div>
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-300 text-xs font-semibold tracking-widest uppercase">
-            <ShieldCheck className="w-4 h-4" />
-            Proctored Shopping Portal
+          <div className="flex items-center gap-4 mb-6">
+            <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/10 p-2 flex items-center justify-center shrink-0">
+              <img src="/logo.png" alt="Brand Logo" className="w-full h-full object-contain" />
+            </div>
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-300 text-xs font-semibold tracking-widest uppercase">
+              <ShieldCheck className="w-4 h-4" />
+              Proctored Shopping Portal
+            </div>
           </div>
 
-          <h1 className="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight mt-6 text-white leading-[1.1]">
+          <h1 className="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-white leading-[1.1]">
             ATELIER <span className="text-amber-400">VÉRA</span>
           </h1>
           <p className="mt-4 text-slate-400 text-base sm:text-lg max-w-md leading-relaxed">
@@ -283,3 +288,4 @@ export default function AuthPage({ initialMode = 'register' }) {
     </div>
   );
 }
+

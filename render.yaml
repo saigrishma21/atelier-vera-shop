@@ -11,3 +11,4 @@ services:
       - key: DB_PATH
         value: /opt/render/project/src/data/shop.sqlite
     healthCheckPath: /api/health
+

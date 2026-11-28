@@ -20,3 +20,4 @@ ENV DB_PATH=/app/data/shop.sqlite
 EXPOSE 3000
 
 CMD ["node", "server/index.js"]
+
