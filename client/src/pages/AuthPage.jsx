@@ -107,7 +107,7 @@ export default function AuthPage({ initialMode = 'register' }) {
         <div className="rounded-2xl bg-slate-900/70 border border-amber-500/20 p-4 flex items-start gap-3">
           <Lock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div className="text-xs text-slate-300 leading-relaxed">
-            <span className="font-semibold text-amber-300">Proctored Access Rule:</span> Register first to save your credentials in our SQLite database, then log in. Once logged in, you cannot log in again until you explicitly click <span className="text-white font-medium">Logout</span>.
+            <span className="font-semibold text-amber-300">Proctored Access Rule:</span> Register first to save your credentials in our PostgreSQL database, then log in. Once logged in, you cannot log in again until you explicitly click <span className="text-white font-medium">Logout</span>.
           </div>
         </div>
       </div>

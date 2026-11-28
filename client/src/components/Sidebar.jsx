@@ -7,7 +7,7 @@ const NAV_ITEMS = [
   { to: '/dashboard/dresses', label: 'Dresses', sub: 'Silk & Couture', icon: Sparkles, key: 'dresses' },
   { to: '/dashboard/all', label: 'All Collections', sub: 'Full Boutique', icon: LayoutGrid, key: 'all' },
   { to: '/dashboard/orders', label: 'My Orders', sub: 'Purchase History', icon: Package, key: 'orders' },
-  { to: '/dashboard/database', label: 'Database Records', sub: 'Live SQLite Proof', icon: Database, key: 'database' }
+  { to: '/dashboard/database', label: 'Database Records', sub: 'Live PostgreSQL Proof', icon: Database, key: 'database' }
 ];
 
 export default function Sidebar({ user, categoryCounts = {}, mobileOpen, onClose }) {

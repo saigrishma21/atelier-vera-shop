@@ -27,24 +27,24 @@ export function generateSessionToken() {
   return crypto.randomBytes(32).toString('hex');
 }
 
-export function cleanupExpiredSessions() {
-  execute(
-    "UPDATE sessions SET is_active = 0, logged_out_at = COALESCE(logged_out_at, datetime('now')) WHERE is_active = 1 AND expires_at <= datetime('now')"
+export async function cleanupExpiredSessions() {
+  await execute(
+    'UPDATE sessions SET is_active = FALSE, logged_out_at = COALESCE(logged_out_at, NOW()) WHERE is_active = TRUE AND expires_at <= NOW()'
   );
 }
 
-export function getActiveSessionFromRequest(req) {
+export async function getActiveSessionFromRequest(req) {
   const rawToken = req.cookies?.[SESSION_COOKIE_NAME];
   if (!rawToken || typeof rawToken !== 'string') return null;
 
-  cleanupExpiredSessions();
+  await cleanupExpiredSessions();
   const tokenHash = hashToken(rawToken);
   return queryOne(
     `SELECT s.id AS session_id, s.user_id, s.created_at AS session_created_at, s.expires_at,
             u.full_name, u.email, u.phone, u.created_at AS user_created_at
      FROM sessions s
      JOIN users u ON u.id = s.user_id
-     WHERE s.token_hash = ? AND s.is_active = 1 AND s.expires_at > datetime('now')`,
+     WHERE s.token_hash = $1 AND s.is_active = TRUE AND s.expires_at > NOW()`,
     [tokenHash]
   );
 }
@@ -66,29 +66,32 @@ export function setNoCacheHeaders(res) {
   res.setHeader('Expires', '0');
 }
 
-export function requireAuth(req, res, next) {
-  setNoCacheHeaders(res);
-  const session = getActiveSessionFromRequest(req);
-  if (!session) {
-    res.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
-    return res.status(401).json({
-      error: 'UNAUTHORIZED',
-      message: 'Authentication required. Please log in to access the dashboard.'
-    });
+export async function requireAuth(req, res, next) {
+  try {
+    setNoCacheHeaders(res);
+    const session = await getActiveSessionFromRequest(req);
+    if (!session) {
+      res.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
+      return res.status(401).json({
+        error: 'UNAUTHORIZED',
+        message: 'Authentication required. Please log in to access the dashboard.'
+      });
+    }
+
+    req.user = {
+      id: session.user_id,
+      fullName: session.full_name,
+      email: session.email,
+      phone: session.phone,
+      createdAt: session.user_created_at
+    };
+    req.session = {
+      id: session.session_id,
+      createdAt: session.session_created_at,
+      expiresAt: session.expires_at
+    };
+    next();
+  } catch (err) {
+    next(err);
   }
-
-  req.user = {
-    id: session.user_id,
-    fullName: session.full_name,
-    email: session.email,
-    phone: session.phone,
-    createdAt: session.user_created_at
-  };
-  req.session = {
-    id: session.session_id,
-    createdAt: session.session_created_at,
-    expiresAt: session.expires_at
-  };
-  next();
 }
-

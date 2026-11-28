@@ -1,3 +1,9 @@
+databases:
+  - name: atelier-vera-db
+    plan: free
+    databaseName: atelier_vera
+    user: atelier_user
+
 services:
   - type: web
     name: atelier-vera-shop
@@ -8,7 +14,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: DB_PATH
-        value: /opt/render/project/src/data/shop.sqlite
+      - key: DATABASE_URL
+        fromDatabase:
+          name: atelier-vera-db
+          property: connectionString
     healthCheckPath: /api/health
-

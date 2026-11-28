@@ -41,9 +41,9 @@ const CATEGORY_META = {
   },
   database: {
     title: 'Database Records',
-    subtitle: 'Live SQLite database snapshot for users, proctored sessions, cart & orders',
+    subtitle: 'Live PostgreSQL database snapshot for users, proctored sessions, cart & orders',
     bannerIcon: Database,
-    highlight: 'SQLite Persistence Proof'
+    highlight: 'PostgreSQL Persistence Proof'
   }
 };
 
@@ -300,9 +300,9 @@ export default function DashboardPage() {
             <div className="space-y-6">
               <div className="rounded-2xl bg-slate-900/80 border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs text-slate-300">
-                  <span className="text-slate-400">SQLite File Path: </span>
+                  <span className="text-slate-400">PostgreSQL Database: </span>
                   <code className="px-2 py-1 rounded bg-slate-950 text-amber-300 font-mono">
-                    {dbSnapshot?.dbPath || 'data/shop.sqlite'}
+                    {dbSnapshot?.dbPath || 'PostgreSQL (connected)'}
                   </code>
                 </div>
                 <button

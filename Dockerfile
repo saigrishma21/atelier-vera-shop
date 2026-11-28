@@ -15,9 +15,7 @@ RUN npm --prefix client run build
 
 ENV NODE_ENV=production
 ENV PORT=3000
-ENV DB_PATH=/app/data/shop.sqlite
 
 EXPOSE 3000
 
 CMD ["node", "server/index.js"]
-

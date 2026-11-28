@@ -1,10 +1,11 @@
+import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { initDatabase } from './db.js';
+import { getPool, initDatabase } from './db.js';
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
 import cartRoutes from './routes/cart.js';
@@ -35,8 +36,13 @@ async function startServer() {
   app.use(express.json());
   app.use(cookieParser());
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'atelier-vera-shop', timestamp: new Date().toISOString() });
+  app.get('/api/health', async (_req, res) => {
+    try {
+      await getPool().query('SELECT 1');
+      res.json({ ok: true, service: 'atelier-vera-shop', database: 'postgresql', timestamp: new Date().toISOString() });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err.message });
+    }
   });
 
   app.use('/api/auth', authRoutes);
@@ -54,8 +60,13 @@ async function startServer() {
     });
   }
 
+  app.use((err, _req, res, _next) => {
+    console.error('Server error:', err);
+    res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Internal server error.' });
+  });
+
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Atelier Vera server listening on http://localhost:${PORT}`);
+    console.log(`Atelier Vera server listening on http://localhost:${PORT} (PostgreSQL connected)`);
   });
 }
 
@@ -63,4 +74,3 @@ startServer().catch((err) => {
   console.error('Failed to start server:', err);
   process.exit(1);
 });
-
